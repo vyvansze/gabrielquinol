@@ -1,0 +1,1 @@
+body:before{background-position:0 0,var(--particle-x,0px) var(--particle-y,0px),calc(var(--particle-x,0px) * -1) calc(var(--particle-y,0px) * -1);transition:background-position .18s ease-out}

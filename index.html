@@ -1,65 +1,168 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Gabriel Quinol — software engineering student focused on AI integration and full-stack development." />
-    <title>Gabriel Quinol — Software Engineer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="motion.css" />
-    <link rel="stylesheet" href="layout-fixes.css" />
-    <link rel="stylesheet" href="particle.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Gabriel Quinol, a software engineering student working across AI integration, backend systems, and the web.">
+    <meta name="theme-color" content="#050505">
+    <title>Gabriel Quinol — Software Engineering & AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <div class="cursor-glow" aria-hidden="true"></div>
+    <canvas class="site-particles" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="wordmark" href="#top" aria-label="Gabriel Quinol home"><span>GQ</span><small>Software engineering<br />+ AI integration</small></a>
-      <nav aria-label="Primary navigation">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a class="nav-cta" href="mailto:quinolgabrielmartin@gmail.com">Let's talk <span>↗</span></a>
-      </nav>
+      <div class="shell header-inner">
+        <a class="wordmark" href="index.html" aria-label="Gabriel Quinol home">
+          <span class="brand-mark" aria-hidden="true">GQ</span>
+          <span>Gabriel Quinol</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+        </nav>
+        <a class="button button-outline header-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
 
-    <main id="top">
-      <section class="hero section-pad">
-        <div class="eyebrow"><span class="status-dot"></span> Computer science student <span class="eyebrow-year">/ Software engineering</span></div>
-        <h1>I build useful<br /><em>intelligence.</em></h1>
-        <div class="hero-bottom">
-          <p class="hero-intro">I’m Gabriel — a software engineering student building practical products across AI integration, backend systems, data pipelines, and the web.</p>
-          <a class="scroll-cue" href="#work"><span>Scroll to explore</span><b>↓</b></a>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-stage">
+          <div class="hero-art" aria-hidden="true">
+            <img src="assets/signal-field.jpg" alt="" width="1672" height="941" fetchpriority="high">
+          </div>
+          <canvas class="hero-particles" aria-hidden="true"></canvas>
+          <div class="hero-body shell">
+            <div class="hero-content">
+              <p class="eyebrow"><span></span> Software engineering &amp; AI</p>
+              <h1 id="hero-title">I build useful <em>intelligence.</em></h1>
+              <p class="hero-intro">I’m Gabriel, a software engineering student building practical products with AI integration, backend systems, data pipelines, and the web.</p>
+              <div class="hero-actions">
+                <a class="button button-primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+                <a class="text-link" href="#about">About me <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-details shell">
+          <span>Pasig City, Philippines</span>
+          <div class="hero-meta">
+            <span><i class="status-dot" aria-hidden="true"></i> Open to opportunities</span>
+            <button class="motion-toggle" type="button" hidden>
+              <span class="motion-icon" aria-hidden="true"></span>
+              <span class="motion-label">Pause motion</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <section id="work" class="work section-pad">
-        <div class="section-heading"><span class="section-index">01</span><h2>Selected work</h2><span class="heading-rule"></span><span class="section-note">Strategy / Identity / Digital</span></div>
+      <section id="work" class="section shell" aria-labelledby="work-title">
+        <div class="section-heading">
+          <h2 id="work-title">Selected <em>work.</em></h2>
+          <p>Applied AI, data infrastructure, and the tools I use to build.</p>
+        </div>
         <div class="project-grid">
-          <a class="project project-large" href="optiscam.html">
-            <div class="project-visual visual-nova"><span class="visual-label">OPTISCAM / 01</span><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="nova-core">O</div><span class="visual-caption">Making short-form media<br />safer to navigate</span></div>
-            <div class="project-meta"><div><h3>OptiScam</h3><p>AI / VLM · Full-stack thesis project</p></div><span class="project-arrow">↗</span></div>
+          <a class="project-card project-feature" href="optiscam.html">
+            <div class="project-visual visual-optics" aria-hidden="true">
+              <img src="assets/optiscam-halftone.jpg" alt="" width="1774" height="887" loading="lazy" decoding="async">
+            </div>
+            <div class="project-info">
+              <p class="project-type">Thesis project</p>
+              <h3>OptiScam</h3>
+              <p class="project-summary">A lightweight vision-language model that detects scams in short-form video and explains each result.</p>
+              <ul class="tags">
+                <li>Vision-language models</li>
+                <li>Full-stack</li>
+              </ul>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
           </a>
-          <a class="project" href="seniors-living-well.html">
-            <div class="project-visual visual-loom"><span class="visual-label">SLW / 02</span><div class="loom-card"><span>backend + ai</span><strong>Better<br />care systems.</strong><i>↗</i></div></div>
-            <div class="project-meta"><div><h3>Seniors Living Well PH</h3><p>AI integration · Data pipelines</p></div><span class="project-arrow">↗</span></div>
+
+          <a class="project-card" href="seniors-living-well.html">
+            <div class="project-visual visual-pipeline" aria-hidden="true">
+              <div class="pipeline-flow">
+                <div class="flow-node"><i class="flow-icon flow-ingest"></i><span>Ingest</span></div>
+                <div class="flow-node"><i class="flow-icon flow-process"></i><span>Process</span></div>
+                <div class="flow-node"><i class="flow-icon flow-store"></i><span>Store</span></div>
+              </div>
+            </div>
+            <div class="project-info">
+              <p class="project-type">Professional experience</p>
+              <h3>Seniors Living Well PH</h3>
+              <p class="project-summary">Backend and AI integration for a hospice care facility, with a focus on how operational data moves.</p>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
           </a>
-          <a class="project" href="engineering-toolkit.html">
-            <div class="project-visual visual-mono"><span class="visual-label">STACK / 03</span><div class="mono-type">build,<br /><em>learn.</em></div><div class="mono-line"></div><span class="mono-detail">Python · JavaScript · React<br />FastAPI · PostgreSQL · GitHub</span></div>
-            <div class="project-meta"><div><h3>Engineering toolkit</h3><p>Web development · Software systems</p></div><span class="project-arrow">↗</span></div>
+
+          <a class="project-card" href="engineering-toolkit.html">
+            <div class="project-visual visual-toolkit" aria-hidden="true">
+              <div class="code-art">
+                <div class="code-top"><i></i><i></i><i></i><span>workflow.py</span></div>
+                <div class="code-body">
+                  <span class="code-comment"># From idea to working software</span>
+                  <span><b>def</b> build(idea):</span>
+                  <span>&nbsp;&nbsp;&nbsp;&nbsp;prototype = implement(idea)</span>
+                  <span>&nbsp;&nbsp;&nbsp;&nbsp;<b>return</b> iterate(prototype)</span>
+                </div>
+              </div>
+            </div>
+            <div class="project-info">
+              <p class="project-type">Technical practice</p>
+              <h3>Engineering toolkit</h3>
+              <p class="project-summary">The languages, frameworks, and fundamentals I use across web development, backend systems, and machine learning.</p>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
           </a>
         </div>
       </section>
 
-      <section id="about" class="about section-pad">
-        <div class="section-heading"><span class="section-index">02</span><h2>A little about</h2><span class="heading-rule"></span></div>
-        <div class="about-layout"><p class="about-lede">I like hard problems with <em>human stakes.</em></p><div class="about-copy"><p>I’m a Computer Science student at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027.</p><p>My work sits at the intersection of machine learning, backend development, and thoughtful interfaces — from fine-tuning a vision-language model to improving real-world data pipelines.</p><div class="services"><span>AI integration</span><span>Backend development</span><span>Web development</span><span>Data pipelines</span><span>Python / JS / TS</span><span>React / FastAPI</span></div></div></div>
+      <section id="about" class="section shell" aria-labelledby="about-title">
+        <div class="about-layout">
+          <div>
+            <p class="eyebrow"><span></span> About me</p>
+            <h2 id="about-title">I like hard problems with <em>human stakes.</em></h2>
+          </div>
+          <div class="about-copy">
+            <p>I’m studying Computer Science at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027.</p>
+            <p>My work spans machine learning, backend development, and the web. I’ve fine-tuned a vision-language model for short-form video and worked on improving data pipelines in a healthcare setting.</p>
+            <ul class="tags">
+              <li>AI integration</li>
+              <li>Backend development</li>
+              <li>Web development</li>
+              <li>Data pipelines</li>
+            </ul>
+          </div>
+        </div>
       </section>
 
-      <section id="contact" class="contact section-pad"><div class="contact-kicker">Have a problem worth solving?</div><h2>Let’s build<br /><em>something useful.</em></h2><a class="email-link" href="mailto:quinolgabrielmartin@gmail.com">quinolgabrielmartin@gmail.com <span>↗</span></a><div class="contact-footer"><span>Pasig City, Philippines · Open to opportunities</span><div><a href="https://linkedin.com/in/gabriel-martin-quinol-963944381">LinkedIn</a><a href="https://github.com/vyvansze">GitHub</a></div></div></section>
+      <section id="contact" class="section contact-section shell" aria-labelledby="contact-title">
+        <div class="contact-panel">
+          <div>
+            <p class="eyebrow"><span></span> Get in touch</p>
+            <h2 id="contact-title">Let’s build <em>something useful.</em></h2>
+          </div>
+          <a class="email-link" href="mailto:quinolgabrielmartin@gmail.com">
+            <span>quinolgabrielmartin@gmail.com</span>
+            <span class="contact-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
     </main>
-    <footer class="site-footer"><span>© 2026 Gabriel Quinol</span><span>Built with intention <i>✳</i></span></footer>
-    <script src="script.js"></script>
+
+    <footer class="site-footer shell">
+      <span>© 2026 Gabriel Quinol</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/gabriel-martin-quinol-963944381">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/vyvansze">GitHub <span aria-hidden="true">↗</span></a>
+        <button class="motion-toggle footer-motion-toggle" type="button" hidden>
+          <span class="motion-icon" aria-hidden="true"></span>
+          <span class="motion-label">Pause motion</span>
+        </button>
+      </div>
+    </footer>
+    <script src="script.js" defer></script>
   </body>
 </html>

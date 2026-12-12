@@ -1,37 +1,284 @@
-const glow = document.querySelector('.cursor-glow');
-let targetX = window.innerWidth / 2;
-let targetY = window.innerHeight / 2;
-let currentX = targetX;
-let currentY = targetY;
+(() => {
+  const stage = document.querySelector('.hero-stage');
+  const artwork = stage?.querySelector('.hero-art img');
+  const canvas = document.querySelector('.hero-particles');
+  const projectVisuals = [...document.querySelectorAll('.project-grid .project-visual')];
+  const buttons = document.querySelectorAll('.motion-toggle');
+  const context = canvas?.getContext('2d');
+  const ambientCanvas = document.querySelector('.site-particles');
+  const ambientContext = ambientCanvas.getContext('2d');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const preferenceKey = 'gabriel-quinol-portfolio-motion';
 
-window.addEventListener('pointermove', (event) => {
-  targetX = event.clientX;
-  targetY = event.clientY;
-});
-
-function animateAtmosphere() {
-  currentX += (targetX - currentX) * 0.075;
-  currentY += (targetY - currentY) * 0.075;
-  document.documentElement.style.setProperty('--mouse-x', `${currentX}px`);
-  document.documentElement.style.setProperty('--mouse-y', `${currentY}px`);
-  document.documentElement.style.setProperty('--particle-x', `${(currentX - window.innerWidth / 2) * 0.035}px`);
-  document.documentElement.style.setProperty('--particle-y', `${(currentY - window.innerHeight / 2) * 0.035}px`);
-  if (glow) {
-    glow.style.left = `${currentX}px`;
-    glow.style.top = `${currentY}px`;
+  let preference = null;
+  try {
+    preference = localStorage.getItem(preferenceKey);
+  } catch {
+    // The button still works when storage is unavailable.
   }
-  requestAnimationFrame(animateAtmosphere);
-}
 
-animateAtmosphere();
+  let motionEnabled = false;
+  let inView = false;
+  let frame = 0;
+  let previousTime = 0;
+  let elapsed = 0;
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  let pointer = null;
+  let stageTop = 0;
+  let stageLeft = 0;
+  let scrollPosition = window.scrollY;
+  let projectScrollPosition = null;
+  let scrollWind = 0;
+  let artX = 0;
+  let artY = 0;
+  let ambientWidth = 0;
+  let ambientHeight = 0;
+  let ambientParticles = [];
+  let ambientTime = 0;
+  let ambientPaintTime = 0;
 
-const revealTargets = document.querySelectorAll('.project, .about-layout, .contact h2');
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
+  function sizeCanvas(surface, drawing, width, height) {
+    const ratio = Math.min(devicePixelRatio || 1, 1.5);
+    surface.width = Math.round(width * ratio);
+    surface.height = Math.round(height * ratio);
+    drawing.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function resizeAmbient() {
+    if (!ambientContext) return;
+    ambientWidth = ambientCanvas.clientWidth;
+    ambientHeight = ambientCanvas.clientHeight;
+    sizeCanvas(ambientCanvas, ambientContext, ambientWidth, ambientHeight);
+
+    const count = Math.min(105, Math.max(32, Math.round(ambientWidth * ambientHeight / 11400)));
+    ambientParticles = Array.from({ length: count }, () => {
+      const depth = Math.random();
+      const nearEdge = Math.random() < 0.58;
+      let x = Math.random() * ambientWidth;
+      if (nearEdge) x = x * 0.2 + (Math.random() < 0.5 ? 0 : ambientWidth * 0.8);
+      return {
+        x,
+        y: Math.random() * (ambientHeight + 48),
+        speed: 1.2 + depth * 2.5,
+        phase: Math.random() * Math.PI * 2,
+        opacity: (0.19 + 0.27 * depth) * (nearEdge ? 1 : 0.6),
+        size: depth > 0.92 ? 1.6 : 1
+      };
+    });
+    drawAmbient(window.scrollY);
+  }
+
+  function drawAmbient(scrollY) {
+    ambientContext.clearRect(0, 0, ambientWidth, ambientHeight);
+    ambientContext.fillStyle = '#fff';
+    const cycle = ambientHeight + 48;
+    const heroTop = stageTop - scrollY;
+    const heroBottom = heroTop + height;
+
+    for (const particle of ambientParticles) {
+      const shift = (ambientTime * particle.speed - scrollY) % cycle;
+      const y = (particle.y + shift + cycle) % cycle - 24;
+      const edgeFade = Math.min(y / 24, (ambientHeight - y) / 24, 1);
+      if (edgeFade <= 0 || (stage && y >= heroTop && y < heroBottom)) continue;
+
+      const x = particle.x + Math.sin(ambientTime * 0.14 + particle.phase) * 7;
+      ambientContext.globalAlpha = particle.opacity * edgeFade;
+      ambientContext.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, particle.size, particle.size);
     }
+  }
+
+  function drawHero(delta, ease, localPointer) {
+    if (!context || width === 0 || height === 0) return;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = '#fff';
+    elapsed += delta;
+
+    for (const particle of particles) {
+      const wave = Math.sin(particle.y * 0.013 + elapsed * 0.72 + particle.phase);
+      const wind = scrollWind * (0.15 + particle.depth * 0.85);
+      particle.x += (12 + particle.depth * 30 + wave * 12) * delta;
+      particle.y += (wave * 16 - 6 - particle.depth * 15 + wind) * delta;
+
+      if (particle.x > width + 4) particle.x = -4;
+      if (particle.y < -4) particle.y = height + 4;
+      if (particle.y > height + 4) particle.y = -4;
+
+      let emphasis = 0;
+      let pushX = 0;
+      let pushY = 0;
+      if (localPointer) {
+        const dx = particle.x - localPointer.x;
+        const dy = particle.y - localPointer.y;
+        emphasis = Math.max(0, 1 - Math.hypot(dx, dy) / 180);
+        const pressure = emphasis * (0.9 + particle.depth * 0.95);
+        pushX = (dx - dy * 0.48) * pressure;
+        pushY = (dy + dx * 0.48) * pressure;
+      }
+      particle.offsetX += (pushX - particle.offsetX) * ease;
+      particle.offsetY += (pushY - particle.offsetY) * ease;
+
+      const x = Math.round(particle.x + particle.offsetX);
+      const y = Math.round(particle.y + particle.offsetY);
+      const fade = 0.48 + 0.52 * particle.x / width;
+      const flicker = 0.8 + 0.2 * Math.sin(elapsed * 1.2 + particle.phase);
+      const size = particle.depth > 0.82 ? 2 : 1;
+      context.globalAlpha = Math.min(1, (0.25 + particle.depth * 0.68) * fade * flicker + emphasis * 0.52);
+      context.fillRect(x, y, size, size);
+      if (particle.depth > 0.88) {
+        const streak = Math.min(12, Math.round(Math.abs(wind) * 0.035 + emphasis * 6));
+        context.globalAlpha *= 0.34;
+        context.fillRect(x, wind > 0 ? y - streak : y, 1, streak + 1);
+        context.fillRect(x - 2, y + 1, 2, 1);
+      }
+    }
+  }
+
+  function resizeHero() {
+    const bounds = stage.getBoundingClientRect();
+    stageTop = bounds.top + window.scrollY;
+    stageLeft = bounds.left;
+    width = bounds.width;
+    height = bounds.height;
+    if (context) {
+      sizeCanvas(canvas, context, width, height);
+      const count = Math.min(1200, Math.max(300, Math.round(width * height / 950)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        depth: Math.random(),
+        phase: Math.random() * Math.PI * 2,
+        offsetX: 0,
+        offsetY: 0
+      }));
+      drawHero(0, 0, null);
+    }
+    queueFrame();
+  }
+
+  function moveProjectArt(scrollY) {
+    projectScrollPosition = scrollY;
+    const viewportHeight = window.innerHeight;
+    const offsets = projectVisuals.map((visual) => {
+      const { top, height } = visual.getBoundingClientRect();
+      const progress = (viewportHeight - 2 * top - height) / (viewportHeight + height);
+      return Math.max(-1, Math.min(1, progress)) * Math.min(height * 0.055, 20);
+    });
+    projectVisuals.forEach((visual, index) => {
+      visual.firstElementChild.style.translate = `0 ${offsets[index].toFixed(2)}px`;
+    });
+  }
+
+  function queueFrame() {
+    if (!frame && !document.hidden && (ambientContext || motionEnabled)) {
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  function animate(now) {
+    frame = 0;
+    const scrollY = window.scrollY;
+    const scrollDelta = scrollY - scrollPosition;
+    scrollPosition = scrollY;
+    const delta = motionEnabled && previousTime ? Math.min((now - previousTime) / 1000, 0.05) : 0;
+    previousTime = motionEnabled ? now : 0;
+
+    ambientTime += delta;
+    if (ambientContext && (scrollDelta || !motionEnabled || now - ambientPaintTime >= 42)) {
+      drawAmbient(scrollY);
+      ambientPaintTime = now;
+    }
+    if (!motionEnabled) return;
+
+    if (scrollY !== projectScrollPosition) moveProjectArt(scrollY);
+    if (inView && width && height) moveHero(delta, scrollY, scrollDelta);
+    if (ambientContext || inView) queueFrame();
+  }
+
+  function moveHero(delta, scrollY, scrollDelta) {
+    const ease = 1 - Math.exp(-delta * 8);
+    scrollWind = Math.max(-680, Math.min(680, scrollWind * (1 - ease) - scrollDelta * 7));
+
+    let localPointer = null;
+    if (pointer) {
+      const x = pointer.x - stageLeft;
+      const y = pointer.y + scrollY - stageTop;
+      if (x >= 0 && x <= width && y >= 0 && y <= height) localPointer = { x, y };
+    }
+
+    const cursorX = localPointer ? (localPointer.x / width - 0.5) * 52 : 0;
+    const cursorY = localPointer ? (localPointer.y / height - 0.5) * 28 : 0;
+    const scrollDepth = Math.max(0, Math.min(1, (scrollY - stageTop) / height));
+    artX += (cursorX - artX) * ease;
+    artY += (cursorY + scrollDepth * Math.min(54, height * 0.075) - artY) * ease;
+    artwork.style.translate = `${artX.toFixed(2)}px ${artY.toFixed(2)}px`;
+
+    drawHero(delta, ease, localPointer);
+  }
+
+  function syncAnimation() {
+    const visible = inView && !document.hidden;
+    if (stage) stage.dataset.visible = String(visible);
+    if (!motionEnabled || document.hidden) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      previousTime = 0;
+      scrollPosition = window.scrollY;
+    }
+    if (!motionEnabled || !visible) {
+      scrollWind = 0;
+      pointer = null;
+    }
+    queueFrame();
+  }
+
+  function applyPreference() {
+    motionEnabled = preference ? preference === 'on' : !reducedMotion.matches;
+    document.body.dataset.motion = motionEnabled ? 'on' : 'off';
+    buttons.forEach((button) => {
+      button.querySelector('.motion-label').textContent = motionEnabled ? 'Pause motion' : 'Play motion';
+    });
+    syncAnimation();
+  }
+
+  function toggleMotion() {
+    preference = motionEnabled ? 'off' : 'on';
+    try {
+      localStorage.setItem(preferenceKey, preference);
+    } catch {
+      // Retain the setting for the current page.
+    }
+    applyPreference();
+  }
+
+  stage?.addEventListener('pointermove', (event) => {
+    if (!motionEnabled || event.pointerType === 'touch') return;
+    pointer = { x: event.clientX, y: event.clientY };
   });
-}, { threshold: 0.12 });
-revealTargets.forEach((target) => revealObserver.observe(target));
+  stage?.addEventListener('pointerleave', () => { pointer = null; });
+  window.addEventListener('scroll', queueFrame, { passive: true });
+  window.addEventListener('resize', () => {
+    resizeAmbient();
+    projectScrollPosition = null;
+    queueFrame();
+  });
+  reducedMotion.addEventListener('change', applyPreference);
+  document.addEventListener('visibilitychange', syncAnimation);
+
+  if (stage) {
+    new ResizeObserver(resizeHero).observe(stage);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncAnimation();
+    }).observe(stage);
+    resizeHero();
+  }
+
+  resizeAmbient();
+  applyPreference();
+  buttons.forEach((button) => {
+    button.addEventListener('click', toggleMotion);
+    button.hidden = false;
+  });
+})();

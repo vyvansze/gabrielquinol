@@ -263,7 +263,7 @@ body[data-motion="off"] .motion-icon {
   transition: transform .5s ease;
 }
 body[data-motion="on"] .project-card:hover .visual-optics img { transform: scale(1.035); }
-.project-card .visual-optics::after {
+.visual-optics::after {
   content: "";
   position: absolute;
   inset: 0 7% auto;
@@ -321,7 +321,7 @@ body[data-motion="on"] .project-card:hover .visual-optics img { transform: scale
   top: 50%;
   border-top: 1px dashed #b3b3af;
 }
-.project-card .pipeline-flow::after {
+.visual-pipeline .pipeline-flow::after {
   content: "";
   position: absolute;
   top: calc(50% - 2px);
@@ -382,7 +382,7 @@ body[data-motion="on"] .project-card:hover .visual-optics img { transform: scale
 .code-body { display: grid; padding: 11px 14px 14px; white-space: nowrap; }
 .code-body b { color: var(--ink); font-weight: 500; }
 .code-comment { color: #a0a09e; }
-.project-card .code-body span:last-child::after {
+.visual-toolkit .code-body span:last-child::after {
   content: "";
   display: inline-block;
   width: .5ch;

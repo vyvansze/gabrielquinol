@@ -1,7 +1,9 @@
 (() => {
-  const stage = document.querySelector('.hero-stage');
-  const artwork = stage?.querySelector('.hero-art img');
-  const canvas = document.querySelector('.hero-particles');
+  const stage = document.querySelector('[data-motion-stage]');
+  const artwork = stage?.querySelector('[data-motion-art]');
+  const canvas = stage?.querySelector('[data-motion-particles]');
+  const isProjectCover = stage?.classList.contains('case-visual');
+  const strength = isProjectCover ? 0.65 : 1;
   const projectVisuals = [...document.querySelectorAll('.project-grid .project-visual')];
   const buttons = document.querySelectorAll('.motion-toggle');
   const context = canvas?.getContext('2d');
@@ -74,22 +76,23 @@
     ambientContext.clearRect(0, 0, ambientWidth, ambientHeight);
     ambientContext.fillStyle = '#fff';
     const cycle = ambientHeight + 48;
-    const heroTop = stageTop - scrollY;
-    const heroBottom = heroTop + height;
+    const stageViewTop = stageTop - scrollY;
+    const stageViewBottom = stageViewTop + height;
 
     for (const particle of ambientParticles) {
       const shift = (ambientTime * particle.speed - scrollY) % cycle;
       const y = (particle.y + shift + cycle) % cycle - 24;
       const edgeFade = Math.min(y / 24, (ambientHeight - y) / 24, 1);
-      if (edgeFade <= 0 || (stage && y >= heroTop && y < heroBottom)) continue;
+      if (edgeFade <= 0) continue;
 
       const x = particle.x + Math.sin(ambientTime * 0.14 + particle.phase) * 7;
+      if (context && y >= stageViewTop && y < stageViewBottom && x >= stageLeft && x < stageLeft + width) continue;
       ambientContext.globalAlpha = particle.opacity * edgeFade;
       ambientContext.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, particle.size, particle.size);
     }
   }
 
-  function drawHero(delta, ease, localPointer) {
+  function drawStage(delta, ease, localPointer) {
     if (!context || width === 0 || height === 0) return;
     context.clearRect(0, 0, width, height);
     context.fillStyle = '#fff';
@@ -98,8 +101,8 @@
     for (const particle of particles) {
       const wave = Math.sin(particle.y * 0.013 + elapsed * 0.72 + particle.phase);
       const wind = scrollWind * (0.15 + particle.depth * 0.85);
-      particle.x += (12 + particle.depth * 30 + wave * 12) * delta;
-      particle.y += (wave * 16 - 6 - particle.depth * 15 + wind) * delta;
+      particle.x += (12 + particle.depth * 30 + wave * 12) * strength * delta;
+      particle.y += ((wave * 16 - 6 - particle.depth * 15) * strength + wind) * delta;
 
       if (particle.x > width + 4) particle.x = -4;
       if (particle.y < -4) particle.y = height + 4;
@@ -112,7 +115,7 @@
         const dx = particle.x - localPointer.x;
         const dy = particle.y - localPointer.y;
         emphasis = Math.max(0, 1 - Math.hypot(dx, dy) / 180);
-        const pressure = emphasis * (0.9 + particle.depth * 0.95);
+        const pressure = emphasis * (0.9 + particle.depth * 0.95) * strength;
         pushX = (dx - dy * 0.48) * pressure;
         pushY = (dy + dx * 0.48) * pressure;
       }
@@ -124,7 +127,7 @@
       const fade = 0.48 + 0.52 * particle.x / width;
       const flicker = 0.8 + 0.2 * Math.sin(elapsed * 1.2 + particle.phase);
       const size = particle.depth > 0.82 ? 2 : 1;
-      context.globalAlpha = Math.min(1, (0.25 + particle.depth * 0.68) * fade * flicker + emphasis * 0.52);
+      context.globalAlpha = Math.min(1, (0.25 + particle.depth * 0.68) * fade * flicker + emphasis * 0.52) * strength;
       context.fillRect(x, y, size, size);
       if (particle.depth > 0.88) {
         const streak = Math.min(12, Math.round(Math.abs(wind) * 0.035 + emphasis * 6));
@@ -135,7 +138,7 @@
     }
   }
 
-  function resizeHero() {
+  function resizeStage() {
     const bounds = stage.getBoundingClientRect();
     stageTop = bounds.top + window.scrollY;
     stageLeft = bounds.left;
@@ -143,7 +146,9 @@
     height = bounds.height;
     if (context) {
       sizeCanvas(canvas, context, width, height);
-      const count = Math.min(1200, Math.max(300, Math.round(width * height / 950)));
+      const count = isProjectCover
+        ? Math.min(220, Math.max(52, Math.round(width * height / 3000)))
+        : Math.min(1200, Math.max(300, Math.round(width * height / 950)));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -152,7 +157,7 @@
         offsetX: 0,
         offsetY: 0
       }));
-      drawHero(0, 0, null);
+      drawStage(0, 0, null);
     }
     queueFrame();
   }
@@ -192,13 +197,13 @@
     if (!motionEnabled) return;
 
     if (scrollY !== projectScrollPosition) moveProjectArt(scrollY);
-    if (inView && width && height) moveHero(delta, scrollY, scrollDelta);
+    if (inView && width && height) moveStage(delta, scrollY, scrollDelta);
     if (ambientContext || inView) queueFrame();
   }
 
-  function moveHero(delta, scrollY, scrollDelta) {
+  function moveStage(delta, scrollY, scrollDelta) {
     const ease = 1 - Math.exp(-delta * 8);
-    scrollWind = Math.max(-680, Math.min(680, scrollWind * (1 - ease) - scrollDelta * 7));
+    scrollWind = Math.max(-680, Math.min(680, scrollWind * (1 - ease) - scrollDelta * 7 * strength));
 
     let localPointer = null;
     if (pointer) {
@@ -209,12 +214,15 @@
 
     const cursorX = localPointer ? (localPointer.x / width - 0.5) * 52 : 0;
     const cursorY = localPointer ? (localPointer.y / height - 0.5) * 28 : 0;
-    const scrollDepth = Math.max(0, Math.min(1, (scrollY - stageTop) / height));
-    artX += (cursorX - artX) * ease;
-    artY += (cursorY + scrollDepth * Math.min(54, height * 0.075) - artY) * ease;
+    const stageScroll = scrollY - stageTop;
+    const scrollDepth = isProjectCover
+      ? Math.max(-1, Math.min(1, (2 * stageScroll + window.innerHeight - height) / (window.innerHeight + height)))
+      : Math.max(0, Math.min(1, stageScroll / height));
+    artX += (cursorX * strength - artX) * ease;
+    artY += ((cursorY + scrollDepth * Math.min(54, height * 0.075)) * strength - artY) * ease;
     artwork.style.translate = `${artX.toFixed(2)}px ${artY.toFixed(2)}px`;
 
-    drawHero(delta, ease, localPointer);
+    drawStage(delta, ease, localPointer);
   }
 
   function syncAnimation() {
@@ -267,12 +275,12 @@
   document.addEventListener('visibilitychange', syncAnimation);
 
   if (stage) {
-    new ResizeObserver(resizeHero).observe(stage);
+    new ResizeObserver(resizeStage).observe(stage);
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       syncAnimation();
     }).observe(stage);
-    resizeHero();
+    resizeStage();
   }
 
   resizeAmbient();

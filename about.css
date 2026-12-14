@@ -1,22 +1,17 @@
 .site-nav [aria-current="page"] { color: var(--ink); }
 
 .about-hero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: center;
-  max-width: none;
-  min-height: clamp(335px, 36vw, 485px);
   border-bottom: 1px solid var(--line);
 }
-.about-hero .hero-art { inset: 0 0 0 auto; width: 70%; opacity: .65; }
-.about-hero .hero-art img { object-position: right center; animation: none; }
-.about-hero .hero-art::after {
-  background: linear-gradient(90deg, var(--page), transparent 78%), linear-gradient(0deg, var(--page), transparent 35%);
+.about-hero .case-hero-artwork {
+  /* Keep the bloom in frame when wide screens crop the long stem. */
+  align-self: start;
+  top: -60px;
+  left: clamp(250px, 2vw, 36px);
 }
-.about-hero-copy { position: relative; }
-.about-hero .case-intro { max-width: 470px; }
-.about-hero .text-link { margin-top: 16px; }
+.about-hero .case-intro { max-width: min(40vw, 470px); }
+.about-hero .hero-actions { margin-top: 16px; }
+.about-hero .motion-toggle { font-size: .8rem; }
 
 .about-section { padding-top: clamp(42px, 6vw, 84px); }
 .skills-map {
@@ -73,7 +68,7 @@
 }
 
 @media (max-width: 720px) {
-  .about-hero .hero-art { width: 100%; opacity: .34; }
+  .about-hero .case-intro { max-width: 470px; }
   .about-background { grid-template-columns: minmax(0, 1fr); }
 }
 

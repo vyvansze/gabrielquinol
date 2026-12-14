@@ -168,11 +168,13 @@ h1 em, h2 em {
   height: 100%;
   object-fit: cover;
   object-position: center right;
+}
+.hero-art [data-motion-art] {
   transform: scale(1.065);
   animation: field-drift 24s ease-in-out infinite alternate;
   animation-play-state: paused;
 }
-.hero-stage[data-visible="true"] .hero-art img { animation-play-state: var(--ambient-play); }
+.hero-stage[data-visible="true"] .hero-art [data-motion-art] { animation-play-state: var(--ambient-play); }
 .hero-art::after {
   content: "";
   position: absolute;

@@ -29,18 +29,24 @@
       </div>
     </header>
 
-    <main id="main" class="shell">
-      <section class="case-hero contact-hero" aria-labelledby="contact-title">
-        <div class="contact-art" aria-hidden="true">
-          <img src="assets/signal-field.jpg" alt="" width="1672" height="941">
+    <main id="main">
+      <section class="hero hero-stage contact-hero" data-motion-stage aria-labelledby="contact-title">
+        <div class="hero-art case-hero-art" aria-hidden="true">
+          <div class="case-hero-artwork" data-motion-art>
+            <img src="assets/contact-radio-relay.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+            <span class="contact-pulse"></span>
+          </div>
         </div>
-        <div class="contact-intro">
-          <p class="eyebrow"><span></span> Gabriel Quinol</p>
-          <h1 id="contact-title">Contact <em>&amp; links.</em></h1>
+        <canvas class="hero-particles" data-motion-particles aria-hidden="true"></canvas>
+        <div class="shell hero-body">
+          <div class="hero-content">
+            <p class="eyebrow"><span></span> Gabriel Quinol</p>
+            <h1 id="contact-title">Contact <em>&amp; links.</em></h1>
+          </div>
         </div>
       </section>
 
-      <div class="contact-options">
+      <div class="shell contact-options">
         <section class="contact-panel contact-email" aria-labelledby="email-title">
           <h2 id="email-title">Email</h2>
           <p id="contact-address">quinolgabrielmartin@gmail.com</p>

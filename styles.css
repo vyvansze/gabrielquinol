@@ -407,7 +407,7 @@ body[data-motion="on"] .project-card:hover .visual-optics img { transform: scale
 .about-layout h2 em { display: inline-block; }
 .about-copy { color: var(--muted); }
 .about-copy p + p { margin-top: 16px; }
-.about-copy .tags { margin-top: 24px; }
+.about-copy .text-link { margin-top: 12px; color: var(--ink); }
 
 .contact-panel {
   position: relative;

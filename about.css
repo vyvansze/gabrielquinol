@@ -1,0 +1,82 @@
+.site-nav [aria-current="page"] { color: var(--ink); }
+
+.about-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  max-width: none;
+  min-height: clamp(335px, 36vw, 485px);
+  border-bottom: 1px solid var(--line);
+}
+.about-hero .hero-art { inset: 0 0 0 auto; width: 70%; opacity: .65; }
+.about-hero .hero-art img { object-position: right center; animation: none; }
+.about-hero .hero-art::after {
+  background: linear-gradient(90deg, var(--page), transparent 78%), linear-gradient(0deg, var(--page), transparent 35%);
+}
+.about-hero-copy { position: relative; }
+.about-hero .case-intro { max-width: 470px; }
+.about-hero .text-link { margin-top: 16px; }
+
+.about-section { padding-top: clamp(42px, 6vw, 84px); }
+.skills-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--line);
+}
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3vw, 38px);
+  background: var(--panel);
+}
+.skill-card h3 {
+  font-size: clamp(1.35rem, 2.35vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+.skill-card p { margin-top: 10px; color: var(--muted); font-size: .92rem; }
+.skill-card .tags { margin-top: auto; padding-top: 20px; }
+
+.about-background {
+  display: grid;
+  grid-template-columns: minmax(215px, .85fr) minmax(0, 2fr);
+  gap: clamp(28px, 8vw, 120px);
+}
+.about-facts { align-self: start; }
+.about-background h3 {
+  margin-block: 20px 8px;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  letter-spacing: -.045em;
+}
+.about-workflow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--line);
+  font: .78rem/1.5 var(--mono);
+  list-style-position: inside;
+}
+.about-workflow li { padding: 12px; background: var(--panel); }
+.about-next { margin-top: clamp(32px, 6vw, 84px); }
+.about-next strong { margin-top: 0; }
+
+@media (max-width: 950px) {
+  .skills-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .about-hero .hero-art { width: 100%; opacity: .34; }
+  .about-background { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 500px) {
+  .skills-map, .about-workflow { grid-template-columns: minmax(0, 1fr); }
+}

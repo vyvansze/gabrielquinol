@@ -1,4 +1,5 @@
-.header-contact[aria-current="page"] { border-color: var(--accent); }
+.contact-header { grid-template-columns: 1fr auto; padding-top: 0; }
+.contact-header .site-nav { grid-area: 1 / 2; }
 
 .contact-hero {
   position: relative;

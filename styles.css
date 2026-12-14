@@ -435,8 +435,8 @@ body[data-motion="on"] .project-card:hover .visual-optics img { transform: scale
 .contact-panel h2 { margin-top: 18px; }
 .contact-panel h2 em { display: block; }
 .contact-panel :focus-visible { outline-color: #121212; }
-.email-link { display: inline-flex; align-items: center; gap: 13px; width: fit-content; font-size: .88rem; font-weight: 800; }
-.email-link > span:first-child { border-bottom: 1px solid #444; overflow-wrap: anywhere; }
+.contact-link { display: inline-flex; align-items: center; gap: 13px; width: fit-content; font-size: .88rem; font-weight: 800; }
+.contact-link > span:first-child { border-bottom: 1px solid #444; }
 .contact-arrow {
   display: grid;
   place-items: center;
@@ -448,7 +448,7 @@ body[data-motion="on"] .project-card:hover .visual-optics img { transform: scale
   font-size: 1.2rem;
   transition: background .2s ease, color .2s ease;
 }
-.email-link:hover .contact-arrow { background: #121212; color: var(--ink); }
+.contact-link:hover .contact-arrow { background: #121212; color: var(--ink); }
 .site-footer {
   display: flex;
   justify-content: space-between;

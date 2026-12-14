@@ -290,3 +290,20 @@
     button.hidden = false;
   });
 })();
+
+const copyEmailButton = document.querySelector('.copy-email');
+if (copyEmailButton && navigator.clipboard?.writeText) {
+  const address = document.querySelector('#contact-address');
+  const status = document.querySelector('.copy-status');
+
+  copyEmailButton.hidden = false;
+  copyEmailButton.addEventListener('click', async () => {
+    status.textContent = '';
+    try {
+      await navigator.clipboard.writeText(address.textContent.trim());
+      status.textContent = 'Email address copied.';
+    } catch {
+      status.textContent = 'Copy unavailable. You can select and copy the address above.';
+    }
+  });
+}
